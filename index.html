@@ -1,0 +1,1183 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Her Aurora Card</title>
+  <meta name="description" content="Her Aurora Card daily reflection card app.">
+  <meta name="theme-color" content="#002331">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Her Aurora Card">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/icon.svg">
+  <style>
+    :root {
+      --deep: #002331;
+      --ocean: #032c3a;
+      --teal: #064c63;
+      --indigo: #31577e;
+      --plum: #8d4d99;
+      --rose: #c24e91;
+      --coral: #ff5d61;
+      --orange: #ff7e2e;
+      --gold: #ffa30a;
+      --cream: #fff0c9;
+      --sand: #f9d58a;
+      --ink: #092b35;
+      --muted: #53606a;
+      --line: rgba(255, 240, 201, 0.24);
+      --shadow: rgba(0, 35, 49, 0.42);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top right, rgba(255, 163, 10, 0.2), transparent 26rem),
+        radial-gradient(circle at 18% 16%, rgba(194, 78, 145, 0.22), transparent 22rem),
+        linear-gradient(135deg, var(--deep), var(--ocean) 48%, #05394b);
+      color: var(--cream);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", sans-serif;
+      letter-spacing: 0;
+    }
+
+    button, select {
+      font: inherit;
+    }
+
+    .app {
+      width: min(100%, 480px);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 24px 18px 96px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      min-width: 0;
+    }
+
+    .eyebrow {
+      color: var(--sand);
+      font-size: 12px;
+      font-weight: 700;
+      margin: 0 0 5px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      color: var(--cream);
+      font-size: 28px;
+      line-height: 1.1;
+      margin: 0;
+    }
+
+    .today-pill {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--sand);
+      flex: 0 0 auto;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 11px;
+    }
+
+    .spectrum {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      height: 13px;
+      overflow: hidden;
+      border-radius: 999px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.18);
+      margin-bottom: 18px;
+    }
+
+    .spectrum span:nth-child(1) { background: var(--deep); }
+    .spectrum span:nth-child(2) { background: var(--teal); }
+    .spectrum span:nth-child(3) { background: var(--indigo); }
+    .spectrum span:nth-child(4) { background: var(--plum); }
+    .spectrum span:nth-child(5) { background: var(--rose); }
+    .spectrum span:nth-child(6) { background: var(--coral); }
+    .spectrum span:nth-child(7) { background: var(--orange); }
+    .spectrum span:nth-child(8) { background: var(--gold); }
+    .spectrum span:nth-child(9) { background: var(--cream); }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      background: rgba(0, 35, 49, 0.62);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 8px;
+      position: sticky;
+      top: 12px;
+      z-index: 4;
+      backdrop-filter: blur(18px);
+    }
+
+    .tab {
+      background: transparent;
+      border: 0;
+      border-radius: 12px;
+      color: var(--sand);
+      cursor: pointer;
+      min-height: 42px;
+      padding: 8px 4px;
+    }
+
+    .tab.active {
+      background: var(--gold);
+      color: var(--deep);
+      font-weight: 800;
+    }
+
+    .panel {
+      display: none;
+      padding-top: 24px;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .section-title {
+      font-size: 22px;
+      margin: 0 0 8px;
+    }
+
+    .section-copy {
+      color: var(--sand);
+      font-size: 15px;
+      line-height: 1.55;
+      margin: 0 0 20px;
+    }
+
+    .card {
+      background: var(--cream);
+      border: 1px solid rgba(255, 240, 201, 0.72);
+      border-radius: 26px;
+      box-shadow: 0 24px 60px var(--shadow);
+      color: var(--ink);
+      padding: 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: auto -20% -24% 28%;
+      height: 190px;
+      background: radial-gradient(circle, rgba(255, 163, 10, 0.32), transparent 66%);
+      pointer-events: none;
+    }
+
+    .card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-tag {
+      align-items: center;
+      color: var(--muted);
+      display: inline-flex;
+      font-size: 12px;
+      font-weight: 800;
+      gap: 8px;
+      margin-bottom: 14px;
+      text-transform: uppercase;
+    }
+
+    .dot {
+      border-radius: 999px;
+      display: inline-block;
+      height: 10px;
+      width: 10px;
+    }
+
+    .card-title {
+      color: var(--teal);
+      font-size: 18px;
+      font-weight: 800;
+      margin: 0 0 14px;
+    }
+
+    .quote {
+      color: var(--ink);
+      font-size: 27px;
+      font-weight: 800;
+      line-height: 1.22;
+      margin: 0 0 18px;
+    }
+
+    .reminder {
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.55;
+      margin: 0 0 18px;
+    }
+
+    .question {
+      background: rgba(255, 163, 10, 0.2);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .question-label {
+      color: var(--rose);
+      font-size: 12px;
+      font-weight: 900;
+      margin: 0 0 6px;
+      text-transform: uppercase;
+    }
+
+    .question p {
+      color: var(--ink);
+      font-size: 16px;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .actions {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: 1fr 1fr;
+      margin-top: 16px;
+    }
+
+    .button {
+      align-items: center;
+      background: var(--gold);
+      border: 0;
+      border-radius: 16px;
+      color: var(--deep);
+      cursor: pointer;
+      display: inline-flex;
+      font-weight: 900;
+      justify-content: center;
+      min-height: 50px;
+      padding: 12px 14px;
+    }
+
+    .button.secondary {
+      background: rgba(255, 240, 201, 0.1);
+      border: 1px solid var(--line);
+      color: var(--cream);
+    }
+
+    .button.full {
+      grid-column: 1 / -1;
+    }
+
+    .theme-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .theme-result {
+      margin-top: 18px;
+    }
+
+    .theme-card {
+      align-items: stretch;
+      background: rgba(0, 35, 49, 0.7);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      color: var(--cream);
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 8px 1fr;
+      gap: 14px;
+      min-height: 76px;
+      padding: 14px;
+      text-align: left;
+    }
+
+    .theme-card.selected {
+      border-color: var(--gold);
+      box-shadow: 0 18px 44px rgba(255, 163, 10, 0.16);
+    }
+
+    .theme-accent {
+      border-radius: 999px;
+    }
+
+    .theme-name {
+      display: block;
+      font-weight: 900;
+      margin-bottom: 4px;
+    }
+
+    .theme-description {
+      color: var(--sand);
+      display: block;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .saved-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .saved-item {
+      background: rgba(0, 35, 49, 0.7);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      color: var(--cream);
+      cursor: pointer;
+      padding: 16px;
+      text-align: left;
+    }
+
+    .saved-item strong {
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .saved-item span {
+      color: var(--sand);
+      display: block;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .empty {
+      background: rgba(0, 35, 49, 0.7);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      color: var(--sand);
+      line-height: 1.55;
+      padding: 18px;
+    }
+
+    .share-preview {
+      background: var(--deep);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    canvas {
+      background: var(--cream);
+      border-radius: 16px;
+      display: block;
+      max-width: 100%;
+      width: 100%;
+    }
+
+    .download-fallback {
+      background: rgba(0, 35, 49, 0.72);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      display: none;
+      margin-top: 16px;
+      padding: 14px;
+    }
+
+    .download-fallback.show {
+      display: block;
+    }
+
+    .download-fallback p {
+      color: var(--sand);
+      font-size: 14px;
+      line-height: 1.5;
+      margin: 0 0 12px;
+    }
+
+    .manual-download {
+      background: var(--gold);
+      border-radius: 14px;
+      color: var(--deep);
+      display: inline-flex;
+      font-weight: 900;
+      justify-content: center;
+      margin-bottom: 12px;
+      min-height: 46px;
+      padding: 12px 16px;
+      text-decoration: none;
+      width: 100%;
+    }
+
+    .download-preview {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      display: none;
+      max-width: 100%;
+      width: 100%;
+    }
+
+    .download-preview.show {
+      display: block;
+    }
+
+    .toast {
+      background: var(--gold);
+      border-radius: 999px;
+      bottom: 24px;
+      color: var(--deep);
+      font-size: 14px;
+      font-weight: 900;
+      left: 50%;
+      opacity: 0;
+      padding: 11px 16px;
+      pointer-events: none;
+      position: fixed;
+      transform: translate(-50%, 10px);
+      transition: opacity 180ms ease, transform 180ms ease;
+      z-index: 10;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @media (max-width: 360px) {
+      .app {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+
+      .quote {
+        font-size: 23px;
+      }
+
+      .tab {
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <p class="eyebrow">Daily Reflection Card</p>
+        <h1>Her Aurora Card</h1>
+      </div>
+      <div class="today-pill" id="todayDate"></div>
+    </header>
+
+    <div class="spectrum" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+
+    <nav class="tabs" aria-label="Main tabs">
+      <button class="tab active" data-tab="today">今日</button>
+      <button class="tab" data-tab="themes">主題</button>
+      <button class="tab" data-tab="favorites">收藏</button>
+      <button class="tab" data-tab="share">分享</button>
+    </nav>
+
+    <section class="panel active" id="panel-today">
+      <h2 class="section-title">今日抽卡</h2>
+      <p class="section-copy">一張卡，給此刻的你。一句話、一個提醒、一個反思問題。</p>
+      <div id="dailyCard"></div>
+      <div class="actions">
+        <button class="button" id="drawDaily">重新抽卡</button>
+        <button class="button secondary" id="saveCurrent">收藏</button>
+        <button class="button full" id="goShare">產生分享圖卡</button>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-themes">
+      <h2 class="section-title">主題抽卡</h2>
+      <p class="section-copy">選擇現在最需要照顧的面向，讓卡片帶你回到清晰。</p>
+      <div class="theme-grid" id="themeGrid"></div>
+      <div class="theme-result" id="themeResult"></div>
+    </section>
+
+    <section class="panel" id="panel-favorites">
+      <h2 class="section-title">我的收藏</h2>
+      <p class="section-copy">把有感的提醒留下來，成為你的個人成長筆記。</p>
+      <div class="saved-list" id="favoritesList"></div>
+    </section>
+
+    <section class="panel" id="panel-share">
+      <h2 class="section-title">分享圖卡</h2>
+      <p class="section-copy">下載一張適合 IG / LINE 分享的 Her Aurora 圖卡。</p>
+      <div class="share-preview">
+        <canvas id="shareCanvas" width="1080" height="1350"></canvas>
+      </div>
+      <div class="actions">
+        <button class="button" id="downloadImage">下載圖片</button>
+        <button class="button secondary" id="previewImage">開啟圖片預覽</button>
+        <button class="button secondary full" id="redrawShare">換一張</button>
+      </div>
+      <div class="download-fallback" id="downloadFallback">
+        <p>如果沒有跳出儲存視窗，請點下方連結下載；手機也可以長按圖片儲存。</p>
+        <a class="manual-download" id="manualDownload" href="#" download="her-aurora-card.png">手動下載圖片</a>
+        <img class="download-preview" id="downloadPreview" alt="Her Aurora Card 分享圖卡預覽">
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const themes = [
+      { id: "women-growth", name: "女性成長", description: "內在力量、身份認同與生命擴張。", color: "#C24E91" },
+      { id: "self-worth", name: "自我價值", description: "自信、界線與自我尊重。", color: "#FFA30A" },
+      { id: "wealth", name: "財富意識", description: "金錢信念、豐盛感與選擇品質。", color: "#064C63" },
+      { id: "relationship", name: "關係覺察", description: "連結、溝通與情緒清晰度。", color: "#8D4D99" },
+      { id: "leadership", name: "領導力", description: "影響力、承擔與高階主管存在感。", color: "#31577E" },
+      { id: "healing", name: "情緒療癒", description: "溫柔復原、接納與情緒釋放。", color: "#FF5D61" },
+      { id: "dream-action", name: "夢想行動", description: "願景、勇氣與下一個可執行步驟。", color: "#FF7E2E" },
+      { id: "daily-reminder", name: "今日提醒", description: "給今天最重要的一句話。", color: "#FFF0C9" }
+    ];
+
+    const cards = [
+      {
+        id: "self-worth-001",
+        themeId: "self-worth",
+        title: "值得被看見",
+        quote: "你的光，不需要得到允許才可以被看見。",
+        reminder: "你可以溫柔，但不必縮小自己。",
+        question: "今天在哪一個場景裡，我可以更誠實地尊重自己的感受？",
+        author: "Her Aurora"
+      },
+      {
+        id: "leadership-001",
+        themeId: "leadership",
+        title: "安靜的力量",
+        quote: "真正的領導力，從選擇清晰而不是討好開始。",
+        reminder: "一個冷靜的決定，也可以很有力量。",
+        question: "這週哪一個決定，需要我更清楚地說出自己的立場？",
+        author: "Her Aurora"
+      },
+      {
+        id: "healing-001",
+        themeId: "healing",
+        title: "回到自己",
+        quote: "療癒不是落後，而是重新回到自己的節奏。",
+        reminder: "你可以用心能承受的速度前進。",
+        question: "今天的我，哪一部分需要少一點壓力，多一點照顧？",
+        author: "Her Aurora"
+      },
+      {
+        id: "wealth-001",
+        themeId: "wealth",
+        title: "豐盛選擇",
+        quote: "財富意識，是相信自己有能力做出更好的選擇。",
+        reminder: "金錢不只是數字，也反映你如何看待自己的價值。",
+        question: "我今天可以做哪一個小決定，支持更豐盛的自己？",
+        author: "Her Aurora"
+      },
+      {
+        id: "dream-001",
+        themeId: "dream-action",
+        title: "下一步",
+        quote: "夢想不是遠方的光，而是今天願意走出的一步。",
+        reminder: "不用一次完成全部，先讓行動開始流動。",
+        question: "如果只做一個最小行動，我今天會選擇做什麼？",
+        author: "Her Aurora"
+      },
+      {
+        id: "relationship-001",
+        themeId: "relationship",
+        title: "溫柔界線",
+        quote: "好的關係，不需要你犧牲自己的真實。",
+        reminder: "界線不是拒絕愛，而是讓愛有更健康的位置。",
+        question: "哪一段關係裡，我需要用更清楚的方式照顧自己？",
+        author: "Her Aurora"
+      },
+      {
+        id: "women-growth-001",
+        themeId: "women-growth",
+        title: "長成自己的樣子",
+        quote: "女性的成長，是一步步把人生拿回自己手中。",
+        reminder: "你不需要證明完美，只需要持續選擇自己。",
+        question: "此刻的我，最想把哪一個人生主導權拿回來？",
+        author: "Her Aurora"
+      },
+      {
+        id: "daily-001",
+        themeId: "daily-reminder",
+        title: "今日提醒",
+        quote: "慢一點，也可以走得很穩。",
+        reminder: "真正重要的事，不一定需要用焦慮推動。",
+        question: "今天我可以在哪裡放慢一點，讓自己更穩？",
+        author: "Her Aurora"
+      }
+    ];
+
+    const extraCardSeeds = {
+      "women-growth": [
+        ["自我選擇", "我不必成為別人期待的樣子，才能被稱為成功。", "真正的成長，是把選擇權慢慢拿回自己手中。", "今天我想為自己做出哪一個更誠實的選擇？"],
+        ["內在主導權", "當我開始聽見自己，人生就不再只是回應他人。", "你的聲音值得被你自己放在第一順位。", "哪一件事我一直在等別人允許，其實可以由我開始？"],
+        ["柔軟有力", "柔軟不是脆弱，而是一種不必武裝也能前進的力量。", "你可以溫柔，也可以很堅定。", "今天我可以如何用溫柔但清楚的方式表達自己？"],
+        ["成為版本", "我正在成為的自己，比過去任何標準都更重要。", "不要只看差距，也要看你一路走來累積的力量。", "最近哪一個改變，證明我正在長成新的版本？"],
+        ["不再比較", "我的路，不需要和任何人的時間表相同。", "比較會消耗能量，覺察會帶回方向。", "我今天可以少比較哪一件事，把注意力放回自己？"],
+        ["允許擴張", "我允許自己擁有更大的舞台與更深的安定。", "擴張不等於失控，而是讓能力有新的出口。", "如果我允許自己再大一點，我會先跨出哪一步？"],
+        ["身分更新", "我可以重新定義自己，不必永遠活在舊角色裡。", "你過去的身分是經驗，不是限制。", "哪一個舊標籤，今天可以開始鬆開？"],
+        ["生命感", "我不只是完成任務的人，我也是正在活出生命的人。", "效率之外，也要記得讓自己有感覺。", "今天我可以安排哪一個讓自己恢復生命感的小時刻？"],
+        ["光的方向", "當我靠近自己的光，也會照亮更多人的可能。", "你的成長不是自私，而是影響力的起點。", "我希望自己的成長，為誰帶來一點可能？"]
+      ],
+      "self-worth": [
+        ["不必證明", "我的價值，不需要靠過度付出來證明。", "你可以有貢獻，也可以有界線。", "今天哪一個地方，我可以停止用消耗自己來換取認可？"],
+        ["被好好對待", "我值得被好好對待，包括被我自己好好對待。", "自我價值從你如何對待自己開始。", "今天我可以如何用行動善待自己？"],
+        ["清楚界線", "界線不是距離，而是讓我能完整地愛與工作。", "清楚的界線，會讓關係更健康。", "哪一個界線我需要說得更明確？"],
+        ["選擇自己", "選擇自己，不代表放棄別人。", "你可以在關係裡仍然站穩自己。", "我在哪個情境裡，最需要把自己也算進去？"],
+        ["價值感", "我的價值不是由別人的回應速度決定。", "等待回應時，也別交出自我評價。", "最近哪一個外在反應，讓我忘了自己的穩定？"],
+        ["內在肯定", "我可以先肯定自己，再走向更好的表現。", "肯定不是停止進步，而是讓進步不再來自恐懼。", "今天我可以肯定自己哪一個努力？"],
+        ["拒絕耗損", "我不必對每一個要求都立刻說好。", "保留能量，是成熟的自我管理。", "哪一件事我可以先停一下，再決定是否答應？"],
+        ["值得擁有", "我值得擁有支持、資源與溫柔。", "接受也是一種自我價值練習。", "我是否允許自己接受別人的支持？"],
+        ["完整存在", "我不需要縮小，才能讓別人舒服。", "真正合適的位置，會容得下完整的你。", "今天我在哪裡可以多展現一點真實的自己？"]
+      ],
+      "wealth": [
+        ["金錢覺察", "我如何看待金錢，也反映我如何看待選擇。", "先看見信念，才有機會改寫模式。", "我對金錢最常出現的第一個念頭是什麼？"],
+        ["豐盛容器", "豐盛不是抓得更多，而是承接得更穩。", "你的容器會隨著能力與心態一起擴大。", "我可以如何讓自己更穩地承接資源？"],
+        ["價值交換", "收入是價值交換，不是自我犧牲的獎品。", "讓價值被看見，也是一種服務。", "我提供的哪一份價值，值得被更清楚地表達？"],
+        ["資源流動", "金錢流向清楚、有信任、有行動的地方。", "模糊會消耗資源，清晰會創造流動。", "今天我可以把哪一個財務決定變得更清楚？"],
+        ["收下支持", "我允許好的機會、收入與支持進入我的生命。", "接收不是貪心，而是讓付出與回收平衡。", "我在哪裡對接收還有一點抗拒？"],
+        ["長期眼光", "真正的財富感，來自長期選擇的累積。", "不用急著證明，穩定複利會說話。", "今天哪一個小習慣，會支持未來的富足？"],
+        ["價格與價值", "我可以用更成熟的方式，為自己的價值定價。", "定價不是討好市場，而是對價值負責。", "我是否低估了自己能帶來的成果？"],
+        ["財務勇氣", "財富意識也需要勇氣，勇於看見數字與真相。", "不逃避數字，是自由的開始。", "我今天可以面對哪一個一直延後的財務問題？"],
+        ["豐盛行動", "豐盛不是想像出來的，而是被行動打開的。", "每一個清楚行動，都是在訓練新的財富頻率。", "今天我可以做哪一個具體行動，支持更好的收入或資源？"]
+      ],
+      "relationship": [
+        ["真實連結", "真正的連結，不需要我放棄自己的真實。", "越真實，越能吸引合適的關係。", "我在哪段關係裡，最想更真實一點？"],
+        ["溝通勇氣", "把話說清楚，是對關係的尊重。", "沉默有時不是和平，而是延後的距離。", "哪一句話我需要用更溫柔清楚的方式說出口？"],
+        ["情緒責任", "我可以理解別人的感受，但不必替所有情緒負責。", "同理不是承擔全部。", "今天我可以把哪一份情緒責任還給對方？"],
+        ["健康距離", "有距離的愛，仍然可以是真誠的愛。", "距離讓你看見自己，也讓關係有呼吸。", "哪段關係需要多一點健康的空間？"],
+        ["被理解", "我渴望被理解，也可以先練習理解自己。", "當你更懂自己，表達就會更清楚。", "我真正想被理解的是哪一個感受？"],
+        ["不再迎合", "迎合得到的靠近，常常會讓自己更遠。", "關係不該以失去自己為代價。", "我在哪裡習慣先迎合，而不是先覺察？"],
+        ["成熟互動", "成熟的關係，是兩個人都願意回到責任裡。", "不是誰贏，而是關係能不能更健康。", "我可以為這段互動負起哪一份成熟的責任？"],
+        ["放下投射", "我看見的反應，也可能映照我心裡未被照顧的地方。", "關係是鏡子，不是審判。", "這次情緒反應，提醒了我內在哪一個需要？"],
+        ["選擇靠近", "我可以選擇靠近，也可以選擇保護自己。", "關係的自由，在於你有選擇，而不是被拉扯。", "今天我想靠近誰，又需要為自己保留什麼？"]
+      ],
+      "leadership": [
+        ["清晰承擔", "領導不是控制所有事，而是承擔該承擔的方向。", "方向清楚，團隊才有力量。", "我今天需要為團隊說清楚哪一個方向？"],
+        ["穩定能量", "我的穩定，是團隊可以依靠的節奏。", "主管的情緒品質，也是一種管理資產。", "今天我可以如何讓自己的狀態更穩？"],
+        ["決策品質", "好的決策，不一定最討喜，但要對目標負責。", "領導力常常在不容易的選擇裡被看見。", "哪個決策需要我回到目標，而不是回到壓力？"],
+        ["授權信任", "真正的授權，是給方向，也給成長空間。", "信任不是放任，而是有框架的放手。", "我可以把哪一件事交給合適的人練習承擔？"],
+        ["影響力", "影響力不是聲音最大，而是讓人願意往前走。", "清楚、可信、穩定，會形成真正的影響。", "我希望今天用什麼方式影響身邊的人？"],
+        ["高階視角", "高階主管的價值，在於看見局部之外的全局。", "拉高視角，才能減少被細節拖走。", "我現在需要從哪個更高層次來看這個問題？"],
+        ["帶人前進", "帶人不是替人走路，而是讓他看見自己能走。", "培育人才，需要耐心與清楚標準。", "我今天可以如何支持一位夥伴長出能力？"],
+        ["勇敢對話", "重要的對話，越早成熟處理，成本越低。", "逃避對話會讓問題變大，清楚對話會讓關係變穩。", "哪一場對話我需要準備好後勇敢開始？"],
+        ["願景管理", "團隊需要的不只是任務，也需要看見為何而做。", "願景讓辛苦有意義，節奏讓行動可持續。", "我可以如何把眼前任務連回更大的意義？"]
+      ],
+      "healing": [
+        ["允許感受", "感受被允許，才有機會慢慢流動。", "不要急著修理自己，先陪自己一下。", "此刻我最需要允許哪一個感受存在？"],
+        ["放下緊繃", "我可以不用一直撐著，才能證明自己夠好。", "休息不是退後，而是讓力量回來。", "今天我可以在哪一刻鬆開一點緊繃？"],
+        ["溫柔修復", "有些傷不是靠更用力，而是靠更溫柔慢慢修復。", "真正的恢復，需要安全感。", "我可以為自己創造哪一個小小的安全感？"],
+        ["不再責怪", "我願意停止用過去的選擇懲罰現在的自己。", "當時的你，已經用當時能做到的方式努力了。", "哪一件往事，我可以先少一點責怪？"],
+        ["情緒出口", "情緒需要出口，不需要被壓成沉默。", "說出來、寫下來、哭出來，都是流動。", "今天我可以用哪一種方式讓情緒有出口？"],
+        ["身體訊息", "身體的疲憊，也是一種誠實的提醒。", "身體不會騙你，它只是比頭腦更早知道。", "我的身體今天想告訴我什麼？"],
+        ["接住自己", "當沒有人立刻接住我，我也可以先接住自己。", "自我陪伴是很深的能力。", "我可以對此刻的自己說哪一句支持的話？"],
+        ["慢慢復原", "復原不需要漂亮，只需要真實。", "有些日子能前進，有些日子能停下，都算在路上。", "今天我如何定義一個對自己友善的進度？"],
+        ["釋放重量", "我可以放下一些不再屬於我的重量。", "不是每一份責任都必須由你背著。", "哪一份重量，我今天可以先放下一點？"]
+      ],
+      "dream-action": [
+        ["微小開始", "再大的夢，也需要一個很小的開始。", "小行動會打開新的能量。", "今天我可以做哪一個十分鐘內完成的行動？"],
+        ["行動信心", "信心不是等來的，是在行動中長出來的。", "先動起來，答案會變得更清楚。", "我可以先做哪一步，不必等到完全準備好？"],
+        ["願景靠近", "願景不是掛在遠方，而是每天被選擇靠近。", "方向感會讓日常變得有力量。", "今天的行動和我的願景有什麼關聯？"],
+        ["跨過害怕", "害怕出現，不代表我不適合前進。", "恐懼常常站在新版本的入口。", "如果我帶著害怕也能前進，我會做什麼？"],
+        ["聚焦重要", "我不需要做所有事，只需要先做最重要的事。", "聚焦會讓能量回到真正有效的位置。", "今天最值得我優先完成的是哪一件事？"],
+        ["完成感", "完成一小步，比完美計畫更能改變狀態。", "讓自己累積完成感，而不是累積壓力。", "我今天可以完成哪一件小而確定的事？"],
+        ["創造節奏", "夢想需要熱情，也需要可持續的節奏。", "穩定重複，會把想法變成成果。", "我可以為目標建立哪一個簡單節奏？"],
+        ["公開承諾", "說出想做的事，是讓夢想開始被世界看見。", "適度公開，會帶來支持與責任感。", "我可以向誰說出我的下一步？"],
+        ["向前證據", "每一次行動，都是我正在靠近夢想的證據。", "不要只記得未完成，也要看見已經開始。", "今天哪一個行動可以成為我向前的證據？"]
+      ],
+      "daily-reminder": [
+        ["先呼吸", "先深呼吸，再決定今天要把力氣放在哪裡。", "清楚比匆忙更重要。", "我今天最需要把注意力放回哪裡？"],
+        ["不用急", "不是所有答案，都需要今天立刻找到。", "有些清晰，需要一點時間沉澱。", "哪一件事我可以允許自己慢一點？"],
+        ["照顧能量", "把能量照顧好，也是在照顧今天的成果。", "狀態不是小事，它會影響你所有選擇。", "今天我可以如何補回一點能量？"],
+        ["回到重點", "事情很多時，先回到真正重要的那一件。", "不是每一件急事，都值得拿走你的中心。", "今天真正最重要的是什麼？"],
+        ["善待自己", "今天也請用對朋友的溫柔，對待自己。", "你不需要等到表現完美，才值得被善待。", "我可以對自己少一點苛責的是什麼？"],
+        ["清楚一步", "只要下一步清楚，就不必一次看完整條路。", "前進常常來自一個簡單而確定的動作。", "此刻我的下一步是什麼？"],
+        ["重新整理", "當心很滿時，先把內在空間整理出來。", "寫下來、說出來、停一下，都能創造空間。", "我需要先整理哪一個念頭？"],
+        ["保持相信", "今天的努力，也許很小，但正在累積未來。", "不要低估持續的力量。", "我今天做了哪一件值得被自己看見的事？"],
+        ["安住當下", "我可以在未完成裡，仍然安住於此刻。", "人生不是等一切完成後才值得安心。", "此刻有哪一件已經足夠好的事？"]
+      ]
+    };
+
+    cards.push(...Object.entries(extraCardSeeds).flatMap(([themeId, seeds]) =>
+      seeds.map(([title, quote, reminder, question], index) => ({
+        id: `${themeId}-${String(index + 2).padStart(3, "0")}`,
+        themeId,
+        title,
+        quote,
+        reminder,
+        question,
+        author: "Her Aurora"
+      }))
+    ));
+
+    const expandedCardSeeds = {
+      "women-growth": [
+        ["新的篇章", "我允許自己開始新的篇章，不必等到所有人都理解。", "有些成長，是先由自己相信開始。", "我心裡哪一個新篇章，正在等待我承認？"],
+        ["自我定位", "我可以用自己的價值定位自己，而不是只用他人的眼光。", "定位清楚，選擇就會更有力量。", "我希望別人如何記得我真正的價值？"],
+        ["不再延後", "我不再把自己的人生，延後到所有人都滿意之後。", "你的人生不該永遠排在最後。", "哪一個願望，我已經延後太久？"],
+        ["內在成熟", "成熟不是變得沒有感覺，而是更懂得照顧感覺。", "你的敏感也可以成為智慧。", "我可以如何把今天的情緒轉成更成熟的理解？"],
+        ["走出框架", "我可以尊重過去的框架，也可以選擇走出新的路。", "框架曾經保護你，但不一定要限制你。", "哪一個框架現在已經不再適合我？"],
+        ["自我承諾", "我對自己的承諾，值得被認真對待。", "不要只替別人守約，也要替自己守約。", "今天我想完成哪一個對自己的小承諾？"],
+        ["能量選擇", "我可以選擇讓能量流向真正滋養我的地方。", "把力氣放對地方，是成長的重要能力。", "哪一件事正在消耗我，卻不再滋養我？"],
+        ["深層渴望", "我的渴望不是任性，而是生命正在提醒我方向。", "聽見渴望，是聽見更真實的自己。", "我最近反覆出現的渴望是什麼？"],
+        ["成長節奏", "我不必用焦慮證明自己正在成長。", "穩定而真實的進步，也值得被看見。", "我可以為自己的成長設定什麼更友善的節奏？"],
+        ["回到光裡", "每一次回到自己，我都更靠近自己的光。", "你不需要一直發光，但可以記得光在你裡面。", "今天我可以用什麼方式回到自己的光裡？"]
+      ],
+      "self-worth": [
+        ["自我尊重", "我如何尊重自己，會教會世界如何靠近我。", "自我尊重不是高牆，而是清楚的門。", "今天我可以在哪一件小事上更尊重自己？"],
+        ["停止委屈", "委屈不是愛的證明，清楚才是成熟的開始。", "不要把長期忍耐誤認為關係品質。", "我在哪裡把委屈當成了應該？"],
+        ["接納不完美", "我的不完美，不會取消我的價值。", "完整的人，本來就包含光與陰影。", "我可以接納自己哪一個不完美的部分？"],
+        ["有感選擇", "我可以相信自己的感受，它正在提供重要資訊。", "感受不一定是答案，但一定值得被聽見。", "今天我的身體或情緒在提醒我什麼？"],
+        ["值得休息", "我值得休息，不必先把自己耗盡。", "休息不是獎勵，而是基本照顧。", "我今天可以在哪裡允許自己停一下？"],
+        ["被聽見", "我說出口的需要，值得被認真聽見。", "表達需要不是麻煩別人，而是尊重關係。", "哪一個需要我一直沒有好好說出來？"],
+        ["穩定核心", "當我不再把價值交出去，內在就開始穩定。", "外界會變，核心可以被你練習穩住。", "今天什麼事最容易動搖我的自我價值？"],
+        ["收回評價", "我可以聽取意見，但不把評價當成身份。", "別人的看法是資訊，不是判決。", "哪一個評價我可以先放回對方那裡？"],
+        ["內在安全", "真正的安全感，從我願意站在自己這邊開始。", "先陪自己，外界的支持才有地方落下。", "我可以如何讓今天的自己感到更安全？"],
+        ["珍惜自己", "我珍惜自己，不再只等別人來珍惜我。", "你對自己的珍惜，會形成新的選擇標準。", "今天我可以做哪一件珍惜自己的事？"]
+      ],
+      "wealth": [
+        ["收入勇氣", "我允許收入與影響力一起成長。", "當你創造的價值變大，收入也可以被重新看見。", "我可以如何更清楚呈現自己的價值成果？"],
+        ["金錢安全感", "金錢安全感，來自看見、規劃與持續行動。", "越不逃避，越能安定。", "我今天可以整理哪一個金錢資訊？"],
+        ["資源合作", "資源會靠近願意合作、願意清楚的人。", "不必單打獨鬥，資源也可以是關係的流動。", "我可以向誰提出一個互利合作的可能？"],
+        ["豐盛語言", "我練習用豐盛的語言和自己對話。", "語言會影響你的注意力，也會影響你的選擇。", "我最常對金錢說的話，是限制還是支持？"],
+        ["投資自己", "投資自己，是把未來的可能先放進今天。", "真正的投資會增加能力，而不只是增加焦慮。", "我可以投資哪一項能力，支持下一階段？"],
+        ["清楚目標", "模糊的財務目標，會讓行動失去方向。", "具體不是壓力，而是讓願望有路徑。", "我的下一個財務目標可以更具體成什麼數字或期限？"],
+        ["價值自信", "我不必低價，才能讓自己的價值被接受。", "自信地定價，是對成果與專業的尊重。", "哪一項服務或能力，我需要重新看見它的價值？"],
+        ["金錢流向", "我把金錢流向真正支持生命品質的地方。", "花費也可以是一種價值選擇。", "最近哪一筆支出最能反映我的優先順序？"],
+        ["接住機會", "當機會來到，我願意用準備好的自己接住它。", "機會偏愛清楚且行動的人。", "如果好機會今天出現，我還需要準備什麼？"],
+        ["富足日常", "富足不是遙遠狀態，也藏在今天的選擇裡。", "每一次有意識的選擇，都在累積富足感。", "今天哪一個選擇會讓我感到更富足？"]
+      ],
+      "relationship": [
+        ["關係誠實", "誠實讓關係有機會變真，而不是只維持表面的好。", "真正重要的關係，值得更真實的對話。", "我在哪段關係裡需要更多誠實？"],
+        ["情緒界線", "我可以陪伴對方，但不必被對方的情緒吞沒。", "好的陪伴需要穩住自己的位置。", "今天我需要為哪一個情緒互動設下界線？"],
+        ["互相滋養", "值得留下的關係，應該讓彼此更靠近生命力。", "滋養不是永遠輕鬆，而是願意一起變好。", "哪一段關係正在滋養我？哪一段正在消耗我？"],
+        ["說出期待", "未說出口的期待，常常會變成失落。", "清楚表達，才有機會被理解。", "我有哪一個期待需要被溫柔地說明？"],
+        ["允許不同", "我可以愛一個人，同時允許我們不完全一樣。", "差異不是威脅，也可能是理解的入口。", "我在哪裡把不同誤認成了不被愛？"],
+        ["關係選擇", "我可以選擇把時間留給更真誠的連結。", "時間是你給關係最實際的投票。", "我想把更多時間給哪一種關係？"],
+        ["修復可能", "修復不代表回到過去，而是創造更成熟的現在。", "願意修復，是雙方都回到責任裡。", "哪一段關係仍有修復的可能？我願意做到哪一步？"],
+        ["不再猜測", "我不必一直猜測對方，我可以選擇詢問。", "詢問比腦補更接近真相。", "哪一件事我可以用提問代替猜測？"],
+        ["親密與自由", "好的親密，應該讓我更自由，而不是更害怕。", "靠近與自由可以同時存在。", "我需要如何調整，讓關係更有空氣？"],
+        ["回到愛", "我願意在保護自己之後，再選擇是否靠近愛。", "愛不是失去自己，而是帶著自己靠近。", "此刻我需要先保護自己，還是可以更靠近一點？"]
+      ],
+      "leadership": [
+        ["領導節奏", "領導者不只推進速度，也設計節奏。", "節奏穩，團隊才能走得久。", "我的團隊現在需要加速、整理，還是休整？"],
+        ["問題定義", "定義問題的能力，常常比急著解決更重要。", "問題定義錯，努力就會分散。", "眼前這件事真正的核心問題是什麼？"],
+        ["信任文化", "信任不是口號，是一次次一致行動累積出來的。", "團隊會相信你反覆做出的選擇。", "我今天可以用哪個行動增加團隊信任？"],
+        ["管理焦點", "我把注意力放在哪裡，團隊就會感受到什麼重要。", "焦點就是訊號。", "我最近傳遞給團隊的焦點是清楚的嗎？"],
+        ["成效語言", "把努力翻譯成成效，是領導溝通的重要能力。", "高階溝通需要讓人看見成果與判斷。", "我可以如何用更清楚的成效語言描述進度？"],
+        ["人才眼光", "看見人的潛力，是領導者創造未來的方式。", "人才不是只被管理，也需要被看見。", "哪一位夥伴的潛力值得我更多支持？"],
+        ["穩住變動", "變動中，領導者的穩定會成為團隊的地面。", "你不必有所有答案，但要能承接不確定。", "面對變動，我可以先穩住哪一件事？"],
+        ["回饋品質", "好的回饋，讓人看見問題，也看見下一步。", "回饋不是批評，而是幫助成長的清晰訊息。", "我今天要給出的回饋，可以更具體在哪裡？"],
+        ["策略取捨", "策略不是什麼都做，而是知道先不做什麼。", "取捨讓資源有力量。", "現在最需要被我取捨的是哪一件事？"],
+        ["以身作則", "團隊會記得你怎麼做，而不只是你怎麼說。", "領導的日常行為，就是文化的教材。", "我今天想用哪一個行為示範真正重視的價值？"]
+      ],
+      "healing": [
+        ["安靜陪伴", "我可以安靜地陪自己，不急著把傷口變成答案。", "陪伴本身就有力量。", "我今天可以給自己哪一段不被打擾的時間？"],
+        ["承認疲憊", "承認疲憊不是失敗，而是誠實。", "誠實看見狀態，才有機會真正恢復。", "我最近哪一種疲憊最需要被承認？"],
+        ["情緒命名", "當我能命名情緒，情緒就不再完全控制我。", "命名，是讓內在變清楚的第一步。", "此刻最接近我感受的詞是什麼？"],
+        ["放過自己", "我願意放過那個已經很努力的自己。", "你不需要永遠追究自己為什麼沒有更好。", "哪一件事我可以先停止責備自己？"],
+        ["安全回來", "我正在練習讓安全感回到身體裡。", "安全不是想出來的，也需要被身體感受到。", "什麼樣的環境或行動會讓我感到更安全？"],
+        ["柔和力量", "柔和不是退讓，而是不用再用硬撐保護自己。", "你可以用更柔和的方式活得有力量。", "我在哪裡可以少一點硬撐，多一點信任？"],
+        ["接納過程", "我接納自己還在過程裡，不必急著抵達。", "過程中的你，也值得被善待。", "我可以如何讓今天的過程變得更可承受？"],
+        ["心的空間", "當我留一點空間給心，答案會慢慢浮上來。", "空白不是浪費，是內在整理。", "我今天可以為自己留出哪一段空白？"],
+        ["溫柔告別", "有些告別不需要轟烈，只需要真心放下。", "放下不是否定曾經，而是把自己帶回現在。", "我準備好對哪一件事溫柔告別？"],
+        ["重新相信", "受過傷之後，我仍可以慢慢重新相信生命。", "相信可以很小、很慢，但它會回來。", "今天哪一件小事，值得我重新相信？"]
+      ],
+      "dream-action": [
+        ["創造入口", "行動會替夢想打開入口。", "入口不一定巨大，但會讓可能性開始流動。", "今天哪一個行動能成為夢想的入口？"],
+        ["清單變短", "把清單變短，讓真正重要的事有機會完成。", "少做一點，可能反而走得更遠。", "今天我可以刪掉哪一件不重要的事？"],
+        ["勇敢曝光", "讓想法被看見，是讓夢想開始長大的方式。", "曝光會帶來回饋，也會帶來機會。", "我可以在哪裡分享我的想法或作品？"],
+        ["完成比完美", "完成會創造動能，完美常常製造延遲。", "先完成，再優化。", "哪一件事我可以先做到 70 分並交出去？"],
+        ["行動承諾", "我用行動向自己證明：這件事很重要。", "承諾不在於說得多，而在於持續做。", "我願意為這個夢想承諾哪一個固定行動？"],
+        ["看見阻力", "阻力不是叫我放棄，而是提醒我需要策略。", "看懂阻力，就能設計支持。", "目前最大的阻力是時間、信心、資源，還是方法？"],
+        ["下一個人", "夢想路上，下一個對的人可能來自一次主動連結。", "不要只等機會，也可以創造相遇。", "我可以主動聯繫誰，讓事情前進一點？"],
+        ["里程碑", "把大目標拆成里程碑，夢想就會變得可走。", "可走的路，才會真的被走完。", "我的下一個小里程碑是什麼？"],
+        ["重新啟動", "停下過不代表失敗，重新啟動也是力量。", "你可以從今天重新開始，不必懲罰過去的停頓。", "哪一個計畫我想重新啟動？第一步是什麼？"],
+        ["夢想證明", "我不需要先證明夢想一定成功，才值得開始。", "開始本身，就是對生命的一次回應。", "如果不需要保證成功，我今天會開始什麼？"]
+      ],
+      "daily-reminder": [
+        ["喝一口水", "先照顧身體，再處理世界。", "小小的照顧，也會改變今天的狀態。", "我現在可以為身體做哪一件簡單的事？"],
+        ["清掉一件", "今天少背一件不屬於自己的事。", "輕一點，才能走得更遠。", "哪一件事其實不需要由我承擔？"],
+        ["看見完成", "不要只盯著未完成，也看見已完成。", "完成感會滋養你繼續前進。", "今天我已經完成了什麼，值得被記下？"],
+        ["一個界線", "今天只要守住一個界線，也是一種進步。", "界線從小處開始練習。", "我今天最想守住哪一個界線？"],
+        ["選擇安定", "我可以在忙碌中，選擇一個安定的念頭。", "念頭會帶你回到自己的中心。", "哪一句話能讓我今天更安定？"],
+        ["整理桌面", "外在空間整理一點，內在也會鬆一點。", "秩序感能支持清晰感。", "我可以整理哪一個小角落？"],
+        ["回覆自己", "今天別忘了回覆自己的需要。", "你一直回應世界，也值得被自己回應。", "我今天最需要什麼？"],
+        ["少一點急", "急不一定會更快，清楚才會更有效。", "先看清楚，再行動。", "我現在急著做的事，真正需要的是速度還是清晰？"],
+        ["給自己光", "今天請留一點光給自己。", "你的內在也需要被照亮。", "我可以用什麼方式讓自己感到被支持？"],
+        ["睡前放下", "今天結束時，把不必帶進明天的先放下。", "一天有一天的重量，不必全部延續。", "今晚我想放下哪一個念頭，讓自己好好休息？"]
+      ]
+    };
+
+    cards.push(...Object.entries(expandedCardSeeds).flatMap(([themeId, seeds]) =>
+      seeds.map(([title, quote, reminder, question], index) => ({
+        id: `${themeId}-${String(index + 11).padStart(3, "0")}`,
+        themeId,
+        title,
+        quote,
+        reminder,
+        question,
+        author: "Her Aurora"
+      }))
+    ));
+
+    const state = {
+      currentCard: cards[0],
+      selectedThemeId: null,
+      favorites: JSON.parse(localStorage.getItem("herAuroraFavorites") || "[]")
+    };
+
+    const panels = {
+      today: document.getElementById("panel-today"),
+      themes: document.getElementById("panel-themes"),
+      favorites: document.getElementById("panel-favorites"),
+      share: document.getElementById("panel-share")
+    };
+
+    const dailyCard = document.getElementById("dailyCard");
+    const themeGrid = document.getElementById("themeGrid");
+    const themeResult = document.getElementById("themeResult");
+    const favoritesList = document.getElementById("favoritesList");
+    const toast = document.getElementById("toast");
+    const canvas = document.getElementById("shareCanvas");
+    const ctx = canvas.getContext("2d");
+    const downloadFallback = document.getElementById("downloadFallback");
+    const manualDownload = document.getElementById("manualDownload");
+    const downloadPreview = document.getElementById("downloadPreview");
+
+    function themeOf(card) {
+      return themes.find((theme) => theme.id === card.themeId) || themes[0];
+    }
+
+    function pickRandom(list) {
+      return list[Math.floor(Math.random() * list.length)];
+    }
+
+    function renderCard(card) {
+      const theme = themeOf(card);
+      return `
+        <article class="card">
+          <span class="card-tag"><span class="dot" style="background:${theme.color}"></span>${theme.name}</span>
+          <h3 class="card-title">${card.title}</h3>
+          <p class="quote">${card.quote}</p>
+          <p class="reminder">${card.reminder}</p>
+          <div class="question">
+            <p class="question-label">Reflection</p>
+            <p>${card.question}</p>
+          </div>
+        </article>
+      `;
+    }
+
+    function setCurrentCard(card) {
+      state.currentCard = card;
+      dailyCard.innerHTML = renderCard(card);
+      drawShareCanvas(card);
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      window.setTimeout(() => toast.classList.remove("show"), 1600);
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab").forEach((tab) => {
+        tab.classList.toggle("active", tab.dataset.tab === tabName);
+      });
+      Object.entries(panels).forEach(([name, panel]) => {
+        panel.classList.toggle("active", name === tabName);
+      });
+      if (tabName === "favorites") {
+        renderFavorites();
+      }
+      if (tabName === "share") {
+        drawShareCanvas(state.currentCard);
+      }
+    }
+
+    function saveFavorite(card) {
+      if (!state.favorites.includes(card.id)) {
+        state.favorites.unshift(card.id);
+        localStorage.setItem("herAuroraFavorites", JSON.stringify(state.favorites));
+        showToast("已收藏這張卡");
+      } else {
+        showToast("這張卡已在收藏中");
+      }
+      renderFavorites();
+    }
+
+    function renderThemes() {
+      themeGrid.innerHTML = themes.map((theme) => `
+        <button class="theme-card ${state.selectedThemeId === theme.id ? "selected" : ""}" data-theme="${theme.id}">
+          <span class="theme-accent" style="background:${theme.color}"></span>
+          <span>
+            <span class="theme-name">${theme.name}</span>
+            <span class="theme-description">${theme.description}</span>
+          </span>
+        </button>
+      `).join("");
+
+      themeGrid.querySelectorAll("[data-theme]").forEach((button) => {
+        button.addEventListener("click", () => {
+          drawThemeCard(button.dataset.theme);
+        });
+      });
+    }
+
+    function drawThemeCard(themeId) {
+      const themeCards = cards.filter((card) => card.themeId === themeId);
+      const card = pickRandom(themeCards.length ? themeCards : cards);
+      state.selectedThemeId = themeId;
+      setCurrentCard(card);
+      renderThemes();
+      renderThemeResult(card);
+      showToast("已抽出主題卡");
+    }
+
+    function renderThemeResult(card) {
+      const theme = themeOf(card);
+      themeResult.innerHTML = `
+        ${renderCard(card)}
+        <div class="actions">
+          <button class="button" id="drawSameTheme">同主題再抽</button>
+          <button class="button secondary" id="saveThemeCard">收藏</button>
+          <button class="button full" id="shareThemeCard">產生分享圖卡</button>
+        </div>
+      `;
+
+      document.getElementById("drawSameTheme").addEventListener("click", () => drawThemeCard(theme.id));
+      document.getElementById("saveThemeCard").addEventListener("click", () => saveFavorite(state.currentCard));
+      document.getElementById("shareThemeCard").addEventListener("click", () => switchTab("share"));
+    }
+
+    function renderFavorites() {
+      const savedCards = state.favorites
+        .map((id) => cards.find((card) => card.id === id))
+        .filter(Boolean);
+
+      if (!savedCards.length) {
+        favoritesList.innerHTML = '<div class="empty">還沒有收藏的卡片。先抽一張有感的卡，留下今天想記得的提醒。</div>';
+        return;
+      }
+
+      favoritesList.innerHTML = savedCards.map((card) => {
+        const theme = themeOf(card);
+        return `
+          <button class="saved-item" data-card="${card.id}">
+            <strong>${card.title} · ${theme.name}</strong>
+            <span>${card.quote}</span>
+          </button>
+        `;
+      }).join("");
+
+      favoritesList.querySelectorAll("[data-card]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const card = cards.find((item) => item.id === button.dataset.card);
+          setCurrentCard(card);
+          switchTab("today");
+        });
+      });
+    }
+
+    function wrapText(text, x, y, maxWidth, lineHeight, maxLines) {
+      const chars = Array.from(text);
+      let line = "";
+      let lines = 0;
+
+      for (const char of chars) {
+        const testLine = line + char;
+        if (ctx.measureText(testLine).width > maxWidth && line) {
+          ctx.fillText(line, x, y);
+          line = char;
+          y += lineHeight;
+          lines += 1;
+          if (lines >= maxLines - 1) {
+            break;
+          }
+        } else {
+          line = testLine;
+        }
+      }
+
+      if (line) {
+        ctx.fillText(line, x, y);
+      }
+    }
+
+    function drawShareCanvas(card) {
+      const theme = themeOf(card);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#fff0c9";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const bands = ["#002331", "#064C63", "#31577E", "#8D4D99", "#C24E91", "#FF5D61", "#FF7E2E", "#FFA30A", "#FFF0C9"];
+      bands.forEach((color, index) => {
+        ctx.fillStyle = color;
+        ctx.fillRect(index * 120, 0, 120, 42);
+      });
+
+      ctx.fillStyle = theme.color;
+      ctx.beginPath();
+      ctx.arc(112, 158, 18, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#53606A";
+      ctx.font = "700 34px system-ui, sans-serif";
+      ctx.fillText(theme.name.toUpperCase(), 150, 170);
+
+      ctx.fillStyle = "#092B35";
+      ctx.font = "800 76px system-ui, sans-serif";
+      wrapText(card.quote, 96, 370, 888, 96, 5);
+
+      ctx.fillStyle = "#064C63";
+      ctx.font = "700 34px system-ui, sans-serif";
+      wrapText(card.reminder, 96, 910, 888, 48, 3);
+
+      ctx.fillStyle = "#C24E91";
+      ctx.font = "800 30px system-ui, sans-serif";
+      ctx.fillText("HER AURORA CARD", 96, 1228);
+
+      ctx.fillStyle = "#53606A";
+      ctx.font = "500 26px system-ui, sans-serif";
+      ctx.fillText("Daily reflection for women in growth", 96, 1272);
+      clearDownloadFallback();
+    }
+
+    function canvasToBlob() {
+      return new Promise((resolve) => {
+        canvas.toBlob((blob) => resolve(blob), "image/png");
+      });
+    }
+
+    function clearDownloadFallback() {
+      if (manualDownload.dataset.objectUrl) {
+        URL.revokeObjectURL(manualDownload.dataset.objectUrl);
+      }
+      manualDownload.removeAttribute("href");
+      manualDownload.dataset.objectUrl = "";
+      downloadPreview.removeAttribute("src");
+      downloadPreview.classList.remove("show");
+      downloadFallback.classList.remove("show");
+    }
+
+    function showDownloadFallback(blob, fileName) {
+      if (manualDownload.dataset.objectUrl) {
+        URL.revokeObjectURL(manualDownload.dataset.objectUrl);
+      }
+
+      const imageUrl = URL.createObjectURL(blob);
+      manualDownload.href = imageUrl;
+      manualDownload.download = fileName;
+      manualDownload.dataset.objectUrl = imageUrl;
+      downloadPreview.src = imageUrl;
+      downloadPreview.classList.add("show");
+      downloadFallback.classList.add("show");
+      return imageUrl;
+    }
+
+    async function downloadCanvas() {
+      const fileName = `her-aurora-card-${state.currentCard.id}.png`;
+      const blob = await canvasToBlob();
+
+      if (!blob) {
+        showToast("圖片產生失敗，請先按換一張後再試一次");
+        return;
+      }
+
+      if ("showSaveFilePicker" in window) {
+        try {
+          const fileHandle = await window.showSaveFilePicker({
+            suggestedName: fileName,
+            types: [
+              {
+                description: "PNG Image",
+                accept: { "image/png": [".png"] }
+              }
+            ]
+          });
+          const writable = await fileHandle.createWritable();
+          await writable.write(blob);
+          await writable.close();
+          showToast("圖片已儲存");
+          return;
+        } catch (error) {
+          if (error && error.name === "AbortError") {
+            showToast("已取消儲存");
+            return;
+          }
+        }
+      }
+
+      const imageUrl = showDownloadFallback(blob, fileName);
+      const link = document.createElement("a");
+      link.download = fileName;
+      link.href = imageUrl;
+      link.rel = "noopener";
+      link.style.display = "none";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      showToast("已送出下載；若沒有反應，請點下方手動下載");
+    }
+
+    async function previewCanvasImage() {
+      const blob = await canvasToBlob();
+      if (!blob) {
+        showToast("圖片產生失敗，請先按換一張後再試一次");
+        return;
+      }
+
+      const imageUrl = URL.createObjectURL(blob);
+      window.open(imageUrl, "_blank", "noopener");
+      showToast("已開啟圖片預覽，可長按或另存圖片");
+      window.setTimeout(() => URL.revokeObjectURL(imageUrl), 60000);
+    }
+
+    document.getElementById("todayDate").textContent = new Intl.DateTimeFormat("zh-Hant", {
+      month: "short",
+      day: "numeric"
+    }).format(new Date());
+
+    document.querySelectorAll(".tab").forEach((tab) => {
+      tab.addEventListener("click", () => switchTab(tab.dataset.tab));
+    });
+
+    document.getElementById("drawDaily").addEventListener("click", () => {
+      setCurrentCard(pickRandom(cards));
+      showToast("已抽出今日卡");
+    });
+    document.getElementById("saveCurrent").addEventListener("click", () => saveFavorite(state.currentCard));
+    document.getElementById("goShare").addEventListener("click", () => switchTab("share"));
+    document.getElementById("downloadImage").addEventListener("click", downloadCanvas);
+    document.getElementById("previewImage").addEventListener("click", previewCanvasImage);
+    document.getElementById("redrawShare").addEventListener("click", () => {
+      setCurrentCard(pickRandom(cards));
+      showToast("已換一張圖卡");
+    });
+
+    if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {
+          console.info("Service worker registration skipped.");
+        });
+      });
+    }
+
+    renderThemes();
+    renderFavorites();
+    setCurrentCard(cards[new Date().getDate() % cards.length]);
+  </script>
+</body>
+</html>
