@@ -518,11 +518,12 @@
       </div>
       <div class="actions">
         <button class="button" id="downloadImage">下載圖片</button>
+        <button class="button secondary" id="shareMobileImage">手機儲存/分享</button>
         <button class="button secondary" id="previewImage">開啟圖片預覽</button>
-        <button class="button secondary full" id="redrawShare">換一張</button>
+        <button class="button secondary" id="redrawShare">換一張</button>
       </div>
       <div class="download-fallback" id="downloadFallback">
-        <p>如果沒有跳出儲存視窗，請點下方連結下載；手機也可以長按圖片儲存。</p>
+        <p id="downloadHelp">手機請優先按「手機儲存/分享」。若無法開啟分享面板，請長按下方圖片儲存。</p>
         <a class="manual-download" id="manualDownload" href="#" download="her-aurora-card.png">手動下載圖片</a>
         <img class="download-preview" id="downloadPreview" alt="Her Aurora Card 分享圖卡預覽">
       </div>
@@ -853,6 +854,7 @@
     const canvas = document.getElementById("shareCanvas");
     const ctx = canvas.getContext("2d");
     const downloadFallback = document.getElementById("downloadFallback");
+    const downloadHelp = document.getElementById("downloadHelp");
     const manualDownload = document.getElementById("manualDownload");
     const downloadPreview = document.getElementById("downloadPreview");
 
@@ -1061,30 +1063,87 @@
       });
     }
 
+    function isMobileDevice() {
+      return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "");
+    }
+
     function clearDownloadFallback() {
-      if (manualDownload.dataset.objectUrl) {
-        URL.revokeObjectURL(manualDownload.dataset.objectUrl);
-      }
       manualDownload.removeAttribute("href");
-      manualDownload.dataset.objectUrl = "";
       downloadPreview.removeAttribute("src");
       downloadPreview.classList.remove("show");
       downloadFallback.classList.remove("show");
     }
 
-    function showDownloadFallback(blob, fileName) {
-      if (manualDownload.dataset.objectUrl) {
-        URL.revokeObjectURL(manualDownload.dataset.objectUrl);
-      }
+    function createImageDataUrl() {
+      return canvas.toDataURL("image/png");
+    }
 
-      const imageUrl = URL.createObjectURL(blob);
-      manualDownload.href = imageUrl;
+    function showDownloadFallback(dataUrl, fileName) {
+      if (isMobileDevice()) {
+        downloadHelp.textContent = "手機瀏覽器常會限制直接下載。請先按「手機儲存/分享」；若無法開啟分享面板，請長按下方圖片儲存。";
+      } else if (window.location.protocol === "file:") {
+        downloadHelp.textContent = "目前是本機 file:// 預覽，若瀏覽器不自動下載，請點下方手動下載；上架到 GitHub Pages 後下載會更穩。";
+      } else {
+        downloadHelp.textContent = "如果沒有跳出儲存視窗，請點下方連結下載；也可以右鍵圖片另存。";
+      }
+      manualDownload.href = dataUrl;
       manualDownload.download = fileName;
-      manualDownload.dataset.objectUrl = imageUrl;
-      downloadPreview.src = imageUrl;
+      downloadPreview.src = dataUrl;
       downloadPreview.classList.add("show");
       downloadFallback.classList.add("show");
-      return imageUrl;
+      return dataUrl;
+    }
+
+    async function shareCanvasImage() {
+      const fileName = `her-aurora-card-${state.currentCard.id}.png`;
+      const blob = await canvasToBlob();
+
+      if (!blob) {
+        showToast("圖片產生失敗，請先按換一張後再試一次");
+        return false;
+      }
+
+      const dataUrl = createImageDataUrl();
+      showDownloadFallback(dataUrl, fileName);
+
+      const file = new File([blob], fileName, { type: "image/png" });
+      const sharePayload = {
+        title: "Her Aurora Card",
+        text: "我的 Her Aurora Card 今日金句",
+        files: [file]
+      };
+
+      if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+        try {
+          await navigator.share(sharePayload);
+          showToast("已開啟手機分享面板");
+          return true;
+        } catch (error) {
+          if (error && error.name === "AbortError") {
+            showToast("已取消分享");
+            return false;
+          }
+        }
+      }
+
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: "Her Aurora Card",
+            text: "我的 Her Aurora Card 今日金句"
+          });
+          showToast("已開啟分享面板；圖片請長按下方預覽儲存");
+          return true;
+        } catch (error) {
+          if (error && error.name === "AbortError") {
+            showToast("已取消分享");
+            return false;
+          }
+        }
+      }
+
+      showToast("此瀏覽器不支援圖片分享，請長按下方圖片儲存");
+      return false;
     }
 
     async function downloadCanvas() {
@@ -1093,6 +1152,14 @@
 
       if (!blob) {
         showToast("圖片產生失敗，請先按換一張後再試一次");
+        return;
+      }
+
+      const dataUrl = createImageDataUrl();
+      showDownloadFallback(dataUrl, fileName);
+
+      if (isMobileDevice()) {
+        await shareCanvasImage();
         return;
       }
 
@@ -1120,10 +1187,9 @@
         }
       }
 
-      const imageUrl = showDownloadFallback(blob, fileName);
       const link = document.createElement("a");
       link.download = fileName;
-      link.href = imageUrl;
+      link.href = dataUrl;
       link.rel = "noopener";
       link.style.display = "none";
       document.body.appendChild(link);
@@ -1133,16 +1199,10 @@
     }
 
     async function previewCanvasImage() {
-      const blob = await canvasToBlob();
-      if (!blob) {
-        showToast("圖片產生失敗，請先按換一張後再試一次");
-        return;
-      }
-
-      const imageUrl = URL.createObjectURL(blob);
-      window.open(imageUrl, "_blank", "noopener");
-      showToast("已開啟圖片預覽，可長按或另存圖片");
-      window.setTimeout(() => URL.revokeObjectURL(imageUrl), 60000);
+      const dataUrl = createImageDataUrl();
+      showDownloadFallback(dataUrl, `her-aurora-card-${state.currentCard.id}.png`);
+      window.open(dataUrl, "_blank", "noopener");
+      showToast("已開啟圖片預覽；手機可長按圖片儲存");
     }
 
     document.getElementById("todayDate").textContent = new Intl.DateTimeFormat("zh-Hant", {
@@ -1161,6 +1221,7 @@
     document.getElementById("saveCurrent").addEventListener("click", () => saveFavorite(state.currentCard));
     document.getElementById("goShare").addEventListener("click", () => switchTab("share"));
     document.getElementById("downloadImage").addEventListener("click", downloadCanvas);
+    document.getElementById("shareMobileImage").addEventListener("click", shareCanvasImage);
     document.getElementById("previewImage").addEventListener("click", previewCanvasImage);
     document.getElementById("redrawShare").addEventListener("click", () => {
       setCurrentCard(pickRandom(cards));
