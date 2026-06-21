@@ -177,6 +177,10 @@
       overflow: hidden;
     }
 
+    .hidden {
+      display: none !important;
+    }
+
     .card::after {
       content: "";
       position: absolute;
@@ -189,6 +193,54 @@
     .card > * {
       position: relative;
       z-index: 1;
+    }
+
+    .card-cover {
+      background:
+        radial-gradient(circle at 82% 78%, rgba(194, 78, 145, 0.22), transparent 20rem),
+        radial-gradient(circle at 12% 18%, rgba(49, 87, 126, 0.5), transparent 18rem),
+        linear-gradient(135deg, rgba(255, 240, 201, 0.14), rgba(255, 240, 201, 0.06));
+      border: 1px solid rgba(255, 240, 201, 0.18);
+      color: var(--cream);
+      min-height: 290px;
+      padding: 42px;
+    }
+
+    .card-cover::after {
+      display: none;
+    }
+
+    .cover-eyebrow {
+      color: var(--rose);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.25em;
+      margin: 0 0 28px;
+      text-transform: uppercase;
+    }
+
+    .cover-title {
+      color: var(--cream);
+      font-size: 38px;
+      font-weight: 800;
+      line-height: 1.38;
+      margin: 0 0 28px;
+    }
+
+    .cover-button {
+      background: transparent;
+      border: 0;
+      color: var(--gold);
+      cursor: pointer;
+      font-size: 17px;
+      font-weight: 900;
+      padding: 0;
+      text-align: left;
+    }
+
+    .cover-button:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 6px;
     }
 
     .card-tag {
@@ -490,7 +542,7 @@
       <h2 class="section-title">今日抽卡</h2>
       <p class="section-copy">一張卡，給此刻的你。一句話、一個提醒、一個反思問題。</p>
       <div id="dailyCard"></div>
-      <div class="actions">
+      <div class="actions hidden" id="dailyActions">
         <button class="button" id="drawDaily">重新抽卡</button>
         <button class="button secondary" id="saveCurrent">收藏</button>
         <button class="button full" id="goShare">產生分享圖卡</button>
@@ -1011,11 +1063,218 @@
       }));
     }));
 
+    function cardSeed(title, essence, need, practice, archetype) {
+      return { title, essence, need, practice, archetype };
+    }
+
+    const appStoreContentSeeds = {
+      "women-growth": [
+        cardSeed("內在女王", "拿回生命主權", "被尊重", "把一個真實選擇說出口", "女王"),
+        cardSeed("女性智慧", "相信直覺與經驗", "被相信", "記下一個身體正在提醒妳的訊號", "智者"),
+        cardSeed("不再縮小", "允許自己發光", "被看見", "停止為了讓別人舒服而降低標準", "創造者"),
+        cardSeed("溫柔力量", "柔軟也能堅定", "被溫柔對待", "用平穩語氣說出界線", "照顧者"),
+        cardSeed("生命花期", "尊重自己的節奏", "被允許", "停止拿自己和別人的時間表比較", "園丁"),
+        cardSeed("成為榜樣", "活成另一個女人的可能", "被啟發", "分享一段真實經驗而非完美答案", "引路人"),
+        cardSeed("身體主權", "回到身體與感受", "被安全承接", "問身體今天需要什麼", "守護者"),
+        cardSeed("成熟自由", "為自己的選擇負責", "被理解", "把我應該改成我選擇", "旅人"),
+        cardSeed("心靈邊界", "保護內在的完整", "被尊重", "拒絕一件不再適合妳的事", "守門人"),
+        cardSeed("盛開允許", "成功與美可以同時存在", "被祝福", "為自己的成就停留三十秒", "繁花")
+      ],
+      "self-worth": [
+        cardSeed("價值本然", "不再用表現換取存在感", "被肯定", "肯定今天已經做好的三件事", "珍珠"),
+        cardSeed("穩定自尊", "站回自己這一邊", "被支持", "把一句自我批評改成事實描述", "山"),
+        cardSeed("值得被愛", "不用有用才值得被善待", "被愛", "為自己安排一個小小照顧", "內在小孩"),
+        cardSeed("界線價值", "用清楚保護尊重", "被尊重", "把不舒服說成一句清楚請求", "守門人"),
+        cardSeed("停止比較", "回到自己的花期", "被接納", "收回一個放在別人身上的注意力", "花園"),
+        cardSeed("真實自我", "不用面具換取認同", "被看見", "承認一個妳其實很在意的願望", "真我"),
+        cardSeed("內在安全", "陪自己穿越不安", "被安撫", "對自己說一句穩定的話", "母親"),
+        cardSeed("不完美也值得", "放下羞愧的推動力", "被原諒", "原諒一個仍在學習的部分", "修復者"),
+        cardSeed("接住敏感", "把敏感視為覺察力", "被理解", "辨認一個細膩感受背後的訊息", "感知者"),
+        cardSeed("自我信任", "相信自己的判斷", "被相信", "做一個不再反覆求證的小決定", "羅盤")
+      ],
+      "wealth": [
+        cardSeed("豐盛容器", "允許自己承接更多", "被允許擁有", "寫下一個新的金錢允許", "容器"),
+        cardSeed("價值交換", "尊重專業與價格", "被公平對待", "把一項付出轉成清楚交換", "工匠"),
+        cardSeed("富足感", "看見已經擁有的資源", "被支持", "列出三個可運用資源", "豐收者"),
+        cardSeed("金錢界線", "讓交換更乾淨", "被尊重", "說清楚一次費用或時間界線", "守門人"),
+        cardSeed("投資自己", "把能力變成長期資產", "被栽培", "選一項最有複利的學習", "投資者"),
+        cardSeed("停止低估", "讓收入匹配影響力", "被看見", "調整一個低估自己的報價或承諾", "商人"),
+        cardSeed("自由選擇", "讓財富服務生命品質", "被自由支持", "定義妳想被金錢支持的生活", "自由人"),
+        cardSeed("匱乏覺察", "看見害怕背後的保護", "被安撫", "問恐懼真正想保護什麼", "守護者"),
+        cardSeed("豐盛行動", "用行動回應機會", "被推進", "完成一個能帶來資源的小行動", "行動者"),
+        cardSeed("感謝流動", "讓金錢與價值健康流動", "被滋養", "感謝一筆支出代表的價值", "河流")
+      ],
+      "relationship": [
+        cardSeed("真實連結", "用真話靠近彼此", "被理解", "把抱怨改成感受與請求", "橋梁"),
+        cardSeed("情緒冰山", "看見反應底下的渴望", "被接住", "辨認情緒底下的期待", "潛水者"),
+        cardSeed("成熟溝通", "不為勝負而談", "被聽見", "先說我感覺而不是你總是", "調停者"),
+        cardSeed("關係界線", "讓親密保有呼吸", "被尊重", "說出一個需要被尊重的限度", "守門人"),
+        cardSeed("投射覺察", "把對方當作鏡子", "被看見", "問自己為何被這個特質強烈觸動", "鏡子"),
+        cardSeed("修復勇氣", "在衝突後重新靠近", "被珍惜", "釋出一個修復訊號", "修復者"),
+        cardSeed("停止拯救", "把責任交還給彼此", "被自由", "放下一件不屬於妳的人生功課", "守護者"),
+        cardSeed("安全依附", "在靠近裡不失去自己", "被安心選擇", "說出妳需要的安全感", "港口"),
+        cardSeed("愛的語言", "讓愛被具體翻譯", "被愛", "說清楚一個會讓妳感到被愛的行動", "譯者"),
+        cardSeed("不再消耗", "讓關係回到生命力", "被滋養", "觀察互動後自己的能量變化", "園丁")
+      ],
+      "love": [
+        cardSeed("親密一致", "在愛裡不離開自己", "被真實愛著", "承認一個妳在愛裡壓下的感受", "戀人"),
+        cardSeed("內在伴侶", "整合妳渴望對方給的力量", "被完整", "培養一個妳期待伴侶提供的特質", "內在伴侶"),
+        cardSeed("愛的投射", "看見愛裡的鏡像", "被看見", "把強烈反應當作自我理解的入口", "鏡子"),
+        cardSeed("停止討好", "不再用失去自己換取愛", "被尊重", "拒絕一個讓妳委屈的互動方式", "守門人"),
+        cardSeed("被愛方式", "把期待說成請求", "被珍惜", "說出一件具體會讓妳感到被愛的事", "譯者"),
+        cardSeed("愛裡的陰影", "承認害怕、嫉妒與控制", "被接納", "看見一個妳不想承認的愛裡反應", "陰影"),
+        cardSeed("清醒選擇", "心動也需要看見長期品質", "被安全選擇", "從長期生命品質檢視這段關係", "智者"),
+        cardSeed("成熟依靠", "允許被支持而不失去主體", "被支持", "接受一個不讓妳縮小的幫助", "港口"),
+        cardSeed("療癒舊傷", "分辨現在的愛與過去的痛", "被安撫", "問害怕是現在的妳還是過去的妳", "內在小孩"),
+        cardSeed("愛的個體化", "讓親密支持兩個人成為自己", "被祝福", "保留一件只屬於妳的成長行動", "旅人")
+      ],
+      "leadership": [
+        cardSeed("穩定氣場", "在不確定中穩住方向", "被信任", "先安定自己再開口帶領", "山"),
+        cardSeed("清楚期待", "讓標準被看見", "被對齊", "重新說清楚目標、角色與期限", "建築師"),
+        cardSeed("授權成長", "讓責任正確分配", "被信任", "交出去一件能培養人的任務", "導師"),
+        cardSeed("溫柔堅定", "有界線也有溫度", "被尊重", "用不尖銳的方式說出標準", "女王"),
+        cardSeed("高階視角", "從個案看見系統", "被清楚帶領", "把責備改成流程改善", "策略家"),
+        cardSeed("人才培養", "讓人成為更大的自己", "被栽培", "給一個具體且帶著信任的回饋", "園丁"),
+        cardSeed("領導陰影", "看見壓力下的反應模式", "被覺察", "辨認妳在壓力下最常出現的防衛", "陰影"),
+        cardSeed("決策勇氣", "承擔選擇的重量", "被支持", "做出一個已經拖延的決定", "戰士"),
+        cardSeed("影響願景", "把方向說得更有力量", "被召喚", "用一句話說明大家為何而努力", "引路人"),
+        cardSeed("人性績效", "讓成果與尊重並存", "被善待", "在要求績效時也看見人的狀態", "守護者")
+      ],
+      "career": [
+        cardSeed("事業召喚", "聽見工作裡的靈魂方向", "被召喚", "記下最讓妳有生命力的任務", "召喚者"),
+        cardSeed("角色真我", "不把職稱當成全部的自己", "被看見", "辨認一個已不再適合的職場面具", "真我"),
+        cardSeed("專業價值", "看見判斷力與影響力", "被尊重", "列出一項被低估的專業能力", "工匠"),
+        cardSeed("事業陰影", "整合被壓抑的野心", "被允許成功", "承認一個妳其實想要的舞台", "陰影"),
+        cardSeed("清楚定位", "讓世界知道妳解決什麼", "被找到", "寫下一句妳想服務誰的定位", "建築師"),
+        cardSeed("工作界線", "讓熱情能長久", "被保護", "停止一個耗損妳的工作習慣", "守門人"),
+        cardSeed("轉型勇氣", "讓過去成為下一章養分", "被支持", "找出一段經驗可轉化的優勢", "旅人"),
+        cardSeed("專業發聲", "讓觀點被世界聽見", "被聽見", "公開表達一個清楚觀點", "信使"),
+        cardSeed("接住成功", "擴大承接更大的自己", "被祝福", "問成功後最怕失去什麼", "容器"),
+        cardSeed("長期主義", "讓今天服務五年後的妳", "被未來支持", "選一件最有複利的事先做", "投資者")
+      ],
+      "healing": [
+        cardSeed("溫柔接住", "先承認痛存在", "被接住", "對受傷的自己說一句安撫的話", "母親"),
+        cardSeed("情緒訊息", "把情緒當作內在來信", "被理解", "問情緒正在保護什麼", "信使"),
+        cardSeed("身體知道", "聽見緊繃與疲憊", "被照顧", "停下來感受身體最需要什麼", "身體智者"),
+        cardSeed("內在小孩", "回頭陪伴早年的自己", "被安撫", "給內在小孩一句她一直需要的話", "小孩"),
+        cardSeed("釋放舊痛", "不再讓傷定義自己", "被釋放", "寫下準備放回過去的一段故事", "修復者"),
+        cardSeed("允許眼淚", "讓情緒自然流動", "被允許", "讓眼淚替妳說完沒說出口的話", "河流"),
+        cardSeed("神經安定", "先安定再前進", "被穩住", "做三次深呼吸後再決定", "港口"),
+        cardSeed("不再責怪", "理解當時的自己", "被原諒", "把自責改成我那時正在保護自己", "見證者"),
+        cardSeed("安全空間", "讓柔軟有地方停靠", "被安全承接", "安排一段不被打擾的時間", "聖所"),
+        cardSeed("重新整合", "把破碎整理成光", "被修復", "找出一個痛苦帶來的新理解", "鍊金師")
+      ],
+      "dream-action": [
+        cardSeed("願景落地", "把夢想拆成今天", "被推進", "完成一個十分鐘行動", "建築師"),
+        cardSeed("召喚回聲", "聽見反覆出現的想望", "被召喚", "記下那個一直回來的念頭", "信使"),
+        cardSeed("試作勇氣", "先讓想法有雛形", "被允許嘗試", "做出一個小版本", "創造者"),
+        cardSeed("停止等待", "不再等待完美時機", "被啟動", "今天開始一件拖延的小事", "戰士"),
+        cardSeed("承諾對齊", "選擇對生命負責", "被自己支持", "寫下一句清楚承諾", "契約者"),
+        cardSeed("連續力量", "讓微小行動累積複利", "被累積", "選一個能連續七天的習慣", "投資者"),
+        cardSeed("更新路線", "調整不是放棄", "被允許轉向", "修改一個不再適合的計畫", "航海家"),
+        cardSeed("害怕成功", "看見前進背後的恐懼", "被安撫", "問自己若成功了最怕什麼", "陰影"),
+        cardSeed("未來自己", "讓未來的妳引導今天", "被未來支持", "用未來版本的眼光做選擇", "智者"),
+        cardSeed("成為可能", "用行動證明路存在", "被點亮", "完成一件會讓妳更相信自己的事", "火種")
+      ],
+      "daily-reminder": [
+        cardSeed("回到此刻", "把注意力帶回現在", "被安定", "深呼吸三次再開始", "港口"),
+        cardSeed("一件重要的事", "先完成真正重要的事", "被聚焦", "選出今天最值得投入的一件事", "箭"),
+        cardSeed("善待自己", "努力裡也保有溫柔", "被善待", "把一句批評改成鼓勵", "母親"),
+        cardSeed("保持清楚", "把混亂寫下來", "被釐清", "寫下現在最需要釐清的問題", "羅盤"),
+        cardSeed("慢一點", "讓節奏回到可持續", "被允許", "找一件今天可以放慢的事", "河流"),
+        cardSeed("看見已完成", "肯定沒有放棄的自己", "被肯定", "記下今天已完成的一件小事", "見證者"),
+        cardSeed("一句真話", "用誠實減少內耗", "被真實看見", "承認一個今天的真實感受", "真我"),
+        cardSeed("選擇能量", "把注意力交給重要的事", "被保護", "從一個消耗源收回注意力", "守門人"),
+        cardSeed("溫柔行動", "用不傷害自己的方式前進", "被支持", "把大任務改成一個可完成的小步驟", "園丁"),
+        cardSeed("今晚感謝", "感謝今天仍在前進的自己", "被祝福", "睡前感謝自己一件事", "星光")
+      ]
+    };
+
+    const contentLenses = [
+      {
+        label: "一致性",
+        build(seed, theme) {
+          return {
+            title: `${seed.title} · 一致性`,
+            quote: `當妳願意在「${seed.essence}」裡說真話，妳就不必用壓抑換取安全。`,
+            reminder: `薩提爾的一致性提醒妳：感受、想法、期待與行動都可以被尊重。今天先練習${seed.practice}。`,
+            question: `在${theme.name}裡，妳哪一個感受需要被誠實承認？`
+          };
+        }
+      },
+      {
+        label: "冰山",
+        build(seed) {
+          return {
+            title: `${seed.title} · 冰山底下`,
+            quote: `${seed.need}不是脆弱，而是妳冰山底下正在發聲的生命需要。`,
+            reminder: `先看見感受、期待、渴望，再決定下一步。妳不需要急著修好自己，只需要先理解自己。`,
+            question: `如果現在的反應會說話，它真正想保護妳什麼？`
+          };
+        }
+      },
+      {
+        label: "陰影",
+        build(seed) {
+          return {
+            title: `${seed.title} · 陰影整合`,
+            quote: `妳抗拒的地方，可能藏著一份還沒有回家的力量。`,
+            reminder: `榮格的陰影不是缺點，而是被擱置的能量。把「${seed.essence}」看成線索，不急著審判自己。`,
+            question: `妳最不想承認的那一面，是否也正在替妳守護某個重要需要？`
+          };
+        }
+      },
+      {
+        label: "原型",
+        build(seed) {
+          return {
+            title: `${seed.title} · ${seed.archetype}`,
+            quote: `妳正在靠近一個新的自己，舊角色未必能帶妳走完下一段路。`,
+            reminder: `讓內在的「${seed.archetype}」陪妳前進。個體化不是變完美，而是把被遺忘的自己慢慢帶回來。`,
+            question: `如果妳讓「${seed.archetype}」替妳做一個選擇，今天會有什麼不同？`
+          };
+        }
+      },
+      {
+        label: "自由",
+        build(seed) {
+          return {
+            title: `${seed.title} · 清醒自由`,
+            quote: `真正的自由，是把注意力交給能放大生命的選擇。`,
+            reminder: `納瓦爾式的清醒提醒妳：少做消耗，多做能產生複利的事。今天用「${seed.practice}」替未來的妳累積力量。`,
+            question: `這個選擇會消耗妳，還是讓未來的妳更自由？`
+          };
+        }
+      }
+    ];
+
+    const curatedCards = themes.flatMap((theme) =>
+      appStoreContentSeeds[theme.id].flatMap((seed, seedIndex) =>
+        contentLenses.map((lens, lensIndex) => {
+          const content = lens.build(seed, theme);
+          return {
+            id: `${theme.id}-${String(seedIndex * contentLenses.length + lensIndex + 1).padStart(3, "0")}`,
+            themeId: theme.id,
+            title: content.title,
+            quote: content.quote,
+            reminder: content.reminder,
+            question: content.question,
+            author: "Her Aurora"
+          };
+        })
+      )
+    );
+
+    cards.splice(0, cards.length, ...curatedCards);
+
     const state = {
-      currentCard: cards[0],
+      currentCard: null,
       selectedThemeId: null,
       favorites: JSON.parse(localStorage.getItem("herAuroraFavorites") || "[]")
     };
+
+    const DRAW_QUEUE_KEY = "herAuroraDrawQueue";
+    const LAST_DRAW_KEY = "herAuroraLastDrawnCard";
 
     const panels = {
       today: document.getElementById("panel-today"),
@@ -1025,6 +1284,8 @@
     };
 
     const dailyCard = document.getElementById("dailyCard");
+    const dailyActions = document.getElementById("dailyActions");
+    const drawDailyButton = document.getElementById("drawDaily");
     const themeGrid = document.getElementById("themeGrid");
     const themeResult = document.getElementById("themeResult");
     const favoritesList = document.getElementById("favoritesList");
@@ -1042,6 +1303,90 @@
 
     function pickRandom(list) {
       return list[Math.floor(Math.random() * list.length)];
+    }
+
+    function shuffle(list) {
+      const copy = [...list];
+      for (let index = copy.length - 1; index > 0; index -= 1) {
+        const randomIndex = Math.floor(Math.random() * (index + 1));
+        [copy[index], copy[randomIndex]] = [copy[randomIndex], copy[index]];
+      }
+      return copy;
+    }
+
+    function readDrawQueue() {
+      try {
+        const queue = JSON.parse(localStorage.getItem(DRAW_QUEUE_KEY) || "[]");
+        const validIds = new Set(cards.map((card) => card.id));
+        return Array.isArray(queue) ? queue.filter((id) => validIds.has(id)) : [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function writeDrawQueue(queue) {
+      localStorage.setItem(DRAW_QUEUE_KEY, JSON.stringify(queue));
+    }
+
+    function refillDrawQueue(lastDrawnId) {
+      const queue = shuffle(cards.map((card) => card.id));
+      if (queue.length > 1 && queue[0] === lastDrawnId) {
+        [queue[0], queue[1]] = [queue[1], queue[0]];
+      }
+      return queue;
+    }
+
+    function drawFromFullDeck() {
+      const lastDrawnId = localStorage.getItem(LAST_DRAW_KEY);
+      let queue = readDrawQueue();
+      if (!queue.length) {
+        queue = refillDrawQueue(lastDrawnId);
+      }
+
+      let cardId = queue.shift();
+      if (cards.length > 1 && cardId === lastDrawnId && queue.length) {
+        const replacementId = queue.shift();
+        queue.push(cardId);
+        cardId = replacementId;
+      }
+
+      writeDrawQueue(queue);
+      localStorage.setItem(LAST_DRAW_KEY, cardId);
+      return cards.find((card) => card.id === cardId) || pickRandom(cards);
+    }
+
+    function drawRandomDailyCard() {
+      setCurrentCard(drawFromFullDeck());
+      showToast("已抽出今日卡");
+    }
+
+    function renderCoverCard() {
+      return `
+        <article class="card card-cover">
+          <p class="cover-eyebrow">Draw Today's Card</p>
+          <h3 class="cover-title">輕觸翻開<br>今日的卡</h3>
+          <button class="cover-button" id="coverDrawButton" type="button">點擊抽卡</button>
+        </article>
+      `;
+    }
+
+    function renderDailyCover() {
+      state.currentCard = null;
+      dailyCard.innerHTML = renderCoverCard();
+      dailyActions.classList.add("hidden");
+      drawDailyButton.textContent = "點擊抽卡";
+      const coverDrawButton = document.getElementById("coverDrawButton");
+      if (coverDrawButton) {
+        coverDrawButton.addEventListener("click", drawRandomDailyCard);
+      }
+    }
+
+    function ensureCurrentCard() {
+      if (state.currentCard) {
+        return true;
+      }
+      showToast("請先抽一張卡");
+      return false;
     }
 
     function renderCard(card) {
@@ -1063,6 +1408,8 @@
     function setCurrentCard(card) {
       state.currentCard = card;
       dailyCard.innerHTML = renderCard(card);
+      dailyActions.classList.remove("hidden");
+      drawDailyButton.textContent = "重新抽卡";
       drawShareCanvas(card);
     }
 
@@ -1088,6 +1435,10 @@
     }
 
     function saveFavorite(card) {
+      if (!card) {
+        showToast("請先抽一張卡再收藏");
+        return;
+      }
       if (!state.favorites.includes(card.id)) {
         state.favorites.unshift(card.id);
         localStorage.setItem("herAuroraFavorites", JSON.stringify(state.favorites));
@@ -1196,7 +1547,49 @@
       }
     }
 
+    function drawShareCoverCanvas() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      gradient.addColorStop(0, "#27364b");
+      gradient.addColorStop(0.55, "#343543");
+      gradient.addColorStop(1, "#5f3a54");
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const bands = ["#002331", "#064C63", "#31577E", "#8D4D99", "#C24E91", "#FF5D61", "#FF7E2E", "#FFA30A", "#FFF0C9"];
+      bands.forEach((color, index) => {
+        ctx.fillStyle = color;
+        ctx.fillRect(index * 120, 0, 120, 42);
+      });
+
+      ctx.strokeStyle = "rgba(255, 240, 201, 0.24)";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(72, 112, 936, 1080);
+
+      ctx.fillStyle = "#C24E91";
+      ctx.font = "900 32px system-ui, sans-serif";
+      ctx.fillText("DRAW TODAY'S CARD", 128, 230);
+
+      ctx.fillStyle = "#FFF0C9";
+      ctx.font = "800 92px system-ui, sans-serif";
+      ctx.fillText("輕觸翻開", 128, 395);
+      ctx.fillText("今日的卡", 128, 525);
+
+      ctx.fillStyle = "#FFA30A";
+      ctx.font = "800 38px system-ui, sans-serif";
+      ctx.fillText("點擊抽卡", 128, 700);
+
+      ctx.fillStyle = "rgba(255, 240, 201, 0.72)";
+      ctx.font = "500 28px system-ui, sans-serif";
+      ctx.fillText("Her Aurora Card", 128, 1050);
+      clearDownloadFallback();
+    }
+
     function drawShareCanvas(card) {
+      if (!card) {
+        drawShareCoverCanvas();
+        return;
+      }
       const theme = themeOf(card);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.fillStyle = "#fff0c9";
@@ -1273,6 +1666,9 @@
     }
 
     async function shareCanvasImage() {
+      if (!ensureCurrentCard()) {
+        return false;
+      }
       const fileName = `her-aurora-card-${state.currentCard.id}.png`;
       const blob = await canvasToBlob();
 
@@ -1325,6 +1721,9 @@
     }
 
     async function downloadCanvas() {
+      if (!ensureCurrentCard()) {
+        return;
+      }
       const fileName = `her-aurora-card-${state.currentCard.id}.png`;
       const blob = await canvasToBlob();
 
@@ -1377,6 +1776,9 @@
     }
 
     async function previewCanvasImage() {
+      if (!ensureCurrentCard()) {
+        return;
+      }
       const dataUrl = createImageDataUrl();
       showDownloadFallback(dataUrl, `her-aurora-card-${state.currentCard.id}.png`);
       window.open(dataUrl, "_blank", "noopener");
@@ -1392,17 +1794,18 @@
       tab.addEventListener("click", () => switchTab(tab.dataset.tab));
     });
 
-    document.getElementById("drawDaily").addEventListener("click", () => {
-      setCurrentCard(pickRandom(cards));
-      showToast("已抽出今日卡");
-    });
+    document.getElementById("drawDaily").addEventListener("click", drawRandomDailyCard);
     document.getElementById("saveCurrent").addEventListener("click", () => saveFavorite(state.currentCard));
-    document.getElementById("goShare").addEventListener("click", () => switchTab("share"));
+    document.getElementById("goShare").addEventListener("click", () => {
+      if (ensureCurrentCard()) {
+        switchTab("share");
+      }
+    });
     document.getElementById("downloadImage").addEventListener("click", downloadCanvas);
     document.getElementById("shareMobileImage").addEventListener("click", shareCanvasImage);
     document.getElementById("previewImage").addEventListener("click", previewCanvasImage);
     document.getElementById("redrawShare").addEventListener("click", () => {
-      setCurrentCard(pickRandom(cards));
+      setCurrentCard(drawFromFullDeck());
       showToast("已換一張圖卡");
     });
 
@@ -1416,7 +1819,8 @@
 
     renderThemes();
     renderFavorites();
-    setCurrentCard(cards[new Date().getDate() % cards.length]);
+    renderDailyCover();
+    drawShareCanvas(null);
   </script>
 </body>
 </html>
